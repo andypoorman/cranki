@@ -1,0 +1,7 @@
+name=Cranki
+author=Andy Poorman
+description=Spaced-repetition flashcards. Import Anki decks, study with the crank.
+bundleID=com.andypoorman.cranki
+version=0.1.0
+buildNumber=1
+imagePath=launcher

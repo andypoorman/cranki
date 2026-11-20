@@ -1,0 +1,7 @@
+build/
+*.pdx
+source/fonts/
+.DS_Store
+tools/apkg2cranki/.venv/
+tools/apkg2cranki/out/
+__pycache__/
