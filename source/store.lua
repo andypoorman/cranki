@@ -9,6 +9,8 @@ local pdf <const> = playdate.file
 local IMPORT_DIR <const> = "import"
 local DONE_DIR <const> = "import/done"
 local INDEX <const> = "index"
+local MEDIA_IN <const> = "import/media"
+local MEDIA_DIR <const> = "media"
 
 local dirty = {} -- slug -> deck awaiting write
 
@@ -21,6 +23,27 @@ end
 function store.ensureDirs()
 	if not pdf.exists(IMPORT_DIR) then pdf.mkdir(IMPORT_DIR) end
 	if not pdf.exists(DONE_DIR) then pdf.mkdir(DONE_DIR) end
+	if not pdf.exists(MEDIA_DIR) then pdf.mkdir(MEDIA_DIR) end
+end
+
+-- Images converted by apkg2cranki arrive in import/media/ as .pdi files.
+local function importMedia()
+	if not pdf.isdir(MEDIA_IN) then return end
+	for _, name in ipairs(pdf.listFiles(MEDIA_IN) or {}) do
+		if name:match("%.pdi$") then
+			pdf.rename(MEDIA_IN .. "/" .. name, MEDIA_DIR .. "/" .. name)
+		end
+	end
+end
+
+local imageCache = setmetatable({}, { __mode = "v" })
+function store.loadImage(key)
+	local img = imageCache[key]
+	if img == nil then
+		img = playdate.graphics.image.new(MEDIA_DIR .. "/" .. key) or false
+		imageCache[key] = img
+	end
+	return img or nil
 end
 
 -- ---- settings -------------------------------------------------------------
@@ -185,6 +208,7 @@ end
 -- Import every deck file in Data/import/, then move it to import/done/.
 function store.importPending()
 	store.ensureDirs()
+	importMedia()
 	local count = 0
 	for _, name in ipairs(pdf.listFiles(IMPORT_DIR) or {}) do
 		if isDeckFile(name) then

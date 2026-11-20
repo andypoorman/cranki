@@ -62,9 +62,12 @@ function ui.footer(text)
 	gfx.drawTextAligned(ui.escape(text), ui.W / 2, ui.H - ui.BOTTOM + 8, kTextAlignment.center)
 end
 
--- Four grade buttons across the footer with their interval previews.
-function ui.gradeBar(previews, labels)
-	local y = ui.H - ui.BOTTOM
+-- Four grade buttons across the bottom: bold name, then button glyph and
+-- interval preview. Taller than the normal footer. The glyphs only exist in
+-- the regular system font, so they go on the second line.
+ui.GRADE_H = 40
+function ui.gradeBar(previews, labels, glyphs)
+	local y = ui.H - ui.GRADE_H
 	gfx.setColor(gfx.kColorBlack)
 	gfx.drawLine(0, y, ui.W, y)
 	local w = ui.W / 4
@@ -72,9 +75,10 @@ function ui.gradeBar(previews, labels)
 		local x = (i - 1) * w
 		if i > 1 then gfx.drawLine(x, y, x, ui.H) end
 		gfx.setFont(ui.fonts.uiBold)
-		gfx.drawTextAligned(ui.escape(labels[i]), x + w / 2, y + 3, kTextAlignment.center)
+		gfx.drawTextAligned(labels[i], x + w / 2, y + 2, kTextAlignment.center)
 		gfx.setFont(ui.fonts.ui)
-		gfx.drawTextAligned(Cranki.fsrs.formatInterval(previews[i]), x + w / 2, y + 16, kTextAlignment.center)
+		gfx.drawTextAligned(glyphs[i] .. " " .. Cranki.fsrs.formatInterval(previews[i]),
+			x + w / 2, y + 20, kTextAlignment.center)
 	end
 end
 
@@ -118,7 +122,7 @@ function ui.drawToast()
 	end
 	gfx.setFont(ui.fonts.uiBold)
 	local w = gfx.getTextSize(toastText) + 24
-	local x, y = (ui.W - w) / 2, ui.H - ui.BOTTOM - 36
+	local x, y = (ui.W - w) / 2, ui.TOP + 6
 	gfx.setColor(gfx.kColorWhite)
 	gfx.fillRoundRect(x, y, w, 26, 6)
 	gfx.setColor(gfx.kColorBlack)

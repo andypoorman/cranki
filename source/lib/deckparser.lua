@@ -160,6 +160,29 @@ function parser.parse(lines, defaultName)
 	return deck
 end
 
+-- Device-safe media name; must match media_key() in tools/apkg2cranki.
+function parser.mediaKey(name)
+	name = name:gsub("%%(%x%x)", function(h) return string.char(tonumber(h, 16)) end)
+	name = name:gsub("^.*/", ""):gsub("%.%w+$", "")
+	name = name:gsub("[^%w_%-]+", "_")
+	return name ~= "" and name or "img"
+end
+
+-- Split card text on [img:name] tokens.
+-- Returns a list of { text = "..." } and { image = "key" } blocks.
+function parser.splitMedia(text)
+	local blocks, pos = {}, 1
+	while true do
+		local a, b, name = text:find("%[img:([^%]]+)%]", pos)
+		local chunk = trim(text:sub(pos, (a or 0) - 1))
+		if chunk ~= "" then blocks[#blocks + 1] = { text = chunk } end
+		if not a then break end
+		blocks[#blocks + 1] = { image = parser.mediaKey(name) }
+		pos = b + 1
+	end
+	return blocks
+end
+
 -- Helper for tests / small strings.
 function parser.parseString(s, name)
 	local lines = {}

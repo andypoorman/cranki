@@ -75,8 +75,8 @@ function Cranki.scenes.Settings:update()
 
 	local rows = {}
 	for i, item in ipairs(self.items) do
-		rows[i] = { title = item.title, detail = "◀ " .. item.get() .. " ▶" }
+		rows[i] = { title = item.title, detail = "< " .. item.get() .. " >" }
 	end
 	ui.list(rows, self.selected)
-	ui.footer("◀ ▶ change   Ⓑ save & back")
+	ui.footer("✛ change   Ⓑ save & back")
 end

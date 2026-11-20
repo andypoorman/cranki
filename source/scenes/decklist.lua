@@ -47,6 +47,10 @@ function Cranki.scenes.DeckList:update()
 		local deck = self.loaded[self.selected]
 		if deck then Cranki.setScene(Cranki.scenes.Review(deck)) end
 		return
+	elseif playdate.buttonJustPressed(playdate.kButtonB) then
+		local deck = self.loaded[self.selected]
+		if deck then Cranki.setScene(Cranki.scenes.Stats(deck)) end
+		return
 	end
 
 	local crank = playdate.getCrankTicks(6)
@@ -58,5 +62,5 @@ function Cranki.scenes.DeckList:update()
 
 	local deck = self.loaded[self.selected]
 	local streak = deck and Cranki.store.streak(deck) or 0
-	ui.footer(string.format("Ⓐ study   streak %dd", streak))
+	ui.footer(string.format("Ⓐ study   Ⓑ stats   streak %dd", streak))
 end

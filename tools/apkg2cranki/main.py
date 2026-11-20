@@ -4,7 +4,7 @@
 Usage:
     uv run main.py deck.apkg [-o OUTDIR] [--progress] [--no-media]
 
-Outputs one <deck>.tsv per Anki deck plus a media/ folder of 1-bit PNGs.
+Outputs one <deck>.tsv per Anki deck plus a media/ folder of 1-bit Playdate images.
 Copy the .tsv files (and media/) into Data/com.andypoorman.cranki/import/ on
 the Playdate (Data Disk mode) and pick "import decks" from the system menu.
 
@@ -213,6 +213,14 @@ def render(fmt: str, fields: dict[str, str], extra: dict[str, str]) -> str:
     return _TAG.sub(tag, fmt)
 
 
+def media_key(filename: str) -> str:
+    """Device-safe image name: Anki filenames can be URL-encoded or unicode."""
+    from urllib.parse import unquote
+
+    stem = Path(unquote(filename)).stem
+    return re.sub(r"[^A-Za-z0-9_-]+", "_", stem) or "img"
+
+
 _IMG = re.compile(r'<img[^>]*?src=["\']?([^"\'> ]+)["\']?[^>]*>', re.I)
 
 
@@ -223,7 +231,7 @@ def strip_html(s: str) -> str:
     s = re.sub(r"<li[^>]*>", "\n- ", s, flags=re.I)
     s = re.sub(r"<hr[^>]*>", "\n---\n", s, flags=re.I)
     s = re.sub(r"<td[^>]*>", "  ", s, flags=re.I)
-    s = _IMG.sub(lambda m: f"[img:{Path(m.group(1)).stem}.png]", s)
+    s = _IMG.sub(lambda m: f"[img:{media_key(m.group(1))}]", s)
     s = re.sub(r"<style.*?</style>", "", s, flags=re.S | re.I)
     s = re.sub(r"<script.*?</script>", "", s, flags=re.S | re.I)
     s = re.sub(r"<[^>]+>", "", s)
@@ -282,6 +290,22 @@ def sched_columns(card: sqlite3.Row, crt: int) -> list[str]:
 # --------------------------------------------------------------------------
 # Media
 # --------------------------------------------------------------------------
+def write_pdi(im, dest: Path) -> None:
+    """Write a 1-bit PIL image as a Playdate .pdi, the only image format the
+    device can load at runtime (PNGs are normally compiled by pdc)."""
+    import struct
+    import zlib
+
+    w, h = im.size
+    stride = (w + 7) // 8
+    rows = im.tobytes()  # mode "1": MSB first, rows padded to a byte, 1 = white
+    cell = struct.pack("<8H", w, h, stride, 0, 0, 0, 0, 0) + rows
+    cell += b"\0" * (-len(cell) % 4)
+    header = b"Playdate IMG" + struct.pack("<I", 0x80000000)
+    header += struct.pack("<4I", len(cell), w, h, 0)
+    dest.write_bytes(header + zlib.compress(cell))
+
+
 def convert_image(data: bytes, dest: Path) -> bool:
     try:
         from PIL import Image
@@ -292,10 +316,10 @@ def convert_image(data: bytes, dest: Path) -> bool:
         im = im.convert("RGBA")
         bg = Image.new("RGBA", im.size, (255, 255, 255, 255))
         im = Image.alpha_composite(bg, im).convert("L")
-        im.thumbnail((372, 180))
+        im.thumbnail((372, 160))
         im = im.convert("1")  # Floyd–Steinberg dither to 1-bit
         dest.parent.mkdir(parents=True, exist_ok=True)
-        im.save(dest, "PNG")
+        write_pdi(im, dest)
         return True
     except Exception as e:  # noqa: BLE001
         print(f"  skip image {dest.name}: {e}", file=sys.stderr)
@@ -383,16 +407,16 @@ def main() -> None:
             print(f"{path}  ({len(rows)} cards)")
 
         if not args.no_media and used_media:
-            by_stem = {Path(v).stem: k for k, v in col.media.items()}
+            by_key = {media_key(v): k for k, v in col.media.items()}
             converted = 0
-            for png_name in sorted(used_media):
-                member = by_stem.get(Path(png_name).stem)
+            for key in sorted(used_media):
+                member = by_key.get(key)
                 if member is None or member not in zf.namelist():
                     continue
                 data = maybe_zstd(zf.read(member))
-                if convert_image(data, args.out / "media" / png_name):
+                if convert_image(data, args.out / "media" / f"{key}.pdi"):
                     converted += 1
-            print(f"media/  ({converted}/{len(used_media)} images converted to 1-bit PNG)")
+            print(f"media/  ({converted}/{len(used_media)} images converted to 1-bit .pdi)")
 
         if skipped:
             print(f"skipped {skipped} card(s) with empty fronts or unknown note types", file=sys.stderr)

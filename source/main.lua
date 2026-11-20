@@ -10,6 +10,8 @@ import "ui"
 import "scenes/decklist"
 import "scenes/review"
 import "scenes/settings"
+import "scenes/stats"
+import "devshots"
 
 local gfx <const> = playdate.graphics
 
@@ -53,12 +55,14 @@ Cranki.store.importBundledIfEmpty()
 
 gfx.setBackgroundColor(gfx.kColorWhite)
 Cranki.setScene(Cranki.scenes.DeckList())
+Cranki.devshots.init()
 
 function playdate.update()
 	gfx.clear()
 	scene:update()
 	Cranki.ui.drawToast()
 	playdate.timer.updateTimers()
+	Cranki.devshots.tick()
 end
 
 function playdate.gameWillTerminate() Cranki.store.flush() end

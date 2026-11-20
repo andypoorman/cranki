@@ -17,9 +17,10 @@ Anki decks, study them with the crank.
 | Action | Input |
 |---|---|
 | Flip card | crank (≈¼ turn) or Ⓐ |
-| Again / Hard / Good / Easy | Ⓑ / ◀ / Ⓐ / ▶ |
+| Again / Hard / Good / Easy | Ⓑ / ⬅ / Ⓐ / ➡ |
 | Scroll long card | ▲ ▼ or crank (after flip) |
 | Back to decks | Ⓑ (before flip) |
+| Deck stats | Ⓑ on the deck list |
 | Import / Settings | system menu |
 
 ## Getting decks onto the Playdate
@@ -57,6 +58,7 @@ make fonts   # copy Roobert fonts from the SDK into source/fonts (once)
 make build   # pdc -> build/Cranki.pdx
 make run     # open in the Playdate Simulator
 make device  # pdutil install over USB
+make shots   # walk the Simulator through each scene, save PNGs to build/shots
 make test    # pure-Lua unit tests for the scheduler and parser (needs `lua`)
 ```
 
@@ -83,8 +85,8 @@ tools/apkg2cranki/ Python converter (uv project)
 - [x] TSV / Anki plain-text import over USB
 - [x] Cloze rendering, HTML stripping
 - [x] `apkg2cranki` converter incl. legacy + zstd/protobuf formats, progress carry-over
-- [ ] Render `[img:name.png]` tokens from `import/media/`
-- [ ] Stats screen (reviews per day, retention, forecast)
+- [x] Images on cards (converter writes 1-bit `.pdi` files into `media/`)
+- [x] Stats screen (card states, reviews per day, recall rate, due forecast)
 - [ ] Flip animation + sounds
 - [ ] Paste optimized FSRS parameters from Anki
 - [ ] Launcher card / icon art, Catalog assets, itch.io page

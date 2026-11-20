@@ -25,7 +25,7 @@ describe("converter output round-trips through the parser", function()
 	end)
 
 	it("keeps image tokens", function()
-		eq(d.cards[2].front, "Cat picture[img:cat.png]")
+		eq(d.cards[2].front, "Cat picture[img:cat]")
 	end)
 
 	it("keeps cloze indices and extra text", function()

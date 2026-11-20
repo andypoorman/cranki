@@ -1,6 +1,6 @@
 -- The study loop. Controls:
 --   crank / Ⓐ      reveal answer
---   Ⓑ Again   ◀ Hard   Ⓐ Good   ▶ Easy       (after reveal)
+--   Ⓑ Again   ⬅ Hard   Ⓐ Good   ➡ Easy       (after reveal)
 --   ▲ ▼ or crank   scroll long cards
 --   Menu           back to deck list (system menu)
 
@@ -12,7 +12,8 @@ local ui = Cranki.ui
 local fsrs = Cranki.fsrs
 local parser = Cranki.deckparser
 
-local GRADE_LABELS <const> = { "Ⓑ Again", "◀ Hard", "Ⓐ Good", "▶ Easy" }
+local GRADE_LABELS <const> = { "Again", "Hard", "Good", "Easy" }
+local GRADE_GLYPHS <const> = { "Ⓑ", "⬅️", "Ⓐ", "➡️" }
 local FLIP_DEGREES <const> = 70
 local MARGIN <const> = 14
 
@@ -40,8 +41,8 @@ function Cranki.scenes.Review:prepareCard()
 		front = f
 		back = (b ~= "" and b or "") .. ((card.back ~= "" and ("\n\n" .. card.back)) or "")
 	end
-	self.frontText = ui.escape(front)
-	self.backText = ui.escape(back)
+	self.frontBlocks = self:layout(front)
+	self.backBlocks = self:layout(back)
 	self.previews = fsrs.previewIntervals(Cranki.params, card.sched, Cranki.now())
 end
 
@@ -96,15 +97,58 @@ function Cranki.scenes.Review:handleInput()
 	return false
 end
 
-function Cranki.scenes.Review:drawCard()
+local BLOCK_GAP <const> = 6
+
+-- Turn card text into measured blocks of text and images.
+function Cranki.scenes.Review:layout(text)
 	local font = ui.cardFont()
 	local width = ui.W - MARGIN * 2
-	local top, bottom = ui.TOP + 8, ui.H - ui.BOTTOM - 8
+	local blocks, total = {}, 0
+	for _, b in ipairs(parser.splitMedia(text)) do
+		local block
+		if b.image then
+			local img = Cranki.store.loadImage(b.image)
+			if img then
+				local _, h = img:getSize()
+				block = { image = img, h = h }
+			else
+				b.text = "[image: " .. b.image .. "]"
+			end
+		end
+		if not block then
+			local t = ui.escape(b.text)
+			block = { text = t, h = ui.textHeight(t, width, font) }
+		end
+		if #blocks > 0 then total = total + BLOCK_GAP end
+		total = total + block.h
+		blocks[#blocks + 1] = block
+	end
+	blocks.h = total
+	return blocks
+end
+
+local function drawBlocks(blocks, y, font)
+	local width = ui.W - MARGIN * 2
+	for _, b in ipairs(blocks) do
+		if b.image then
+			local w = b.image:getSize()
+			b.image:draw((ui.W - w) / 2, y)
+		else
+			gfx.drawTextInRect(b.text, MARGIN, y, width, b.h + 4, nil, nil, kTextAlignment.center, font)
+		end
+		y = y + b.h + BLOCK_GAP
+	end
+end
+
+function Cranki.scenes.Review:drawCard()
+	local font = ui.cardFont()
+	local top = ui.TOP + 8
+	local bottom = ui.H - (self.revealed and ui.GRADE_H or ui.BOTTOM) - 8
 	local viewH = bottom - top
 
-	local frontH = ui.textHeight(self.frontText, width, font)
-	local backH = self.revealed and ui.textHeight(self.backText, width, font) or 0
-	local total = frontH + (self.revealed and (backH + 24) or 0)
+	local frontH = self.frontBlocks.h
+	local showBack = self.revealed and #self.backBlocks > 0
+	local total = frontH + (showBack and (self.backBlocks.h + 24) or 0)
 
 	-- Center short cards; scroll tall ones.
 	local maxScroll = math.max(0, total - viewH)
@@ -114,19 +158,18 @@ function Cranki.scenes.Review:drawCard()
 
 	gfx.setClipRect(0, top, ui.W, viewH)
 	gfx.setFont(font)
-	gfx.drawTextInRect(self.frontText, MARGIN, y, width, frontH + 4, nil, nil, kTextAlignment.center, font)
-	if self.revealed then
+	drawBlocks(self.frontBlocks, y, font)
+	if showBack then
 		local ly = y + frontH + 12
 		gfx.setColor(gfx.kColorBlack)
 		gfx.drawLine(ui.W / 3, ly, ui.W * 2 / 3, ly)
-		gfx.drawTextInRect(self.backText, MARGIN, ly + 12, width, backH + 4, nil, nil, kTextAlignment.center, font)
+		drawBlocks(self.backBlocks, ly + 12, font)
 	end
 	gfx.clearClipRect()
 
 	if maxScroll > 0 then
-		local trackH = viewH
-		local thumbH = math.max(12, trackH * viewH / total)
-		local thumbY = top + (trackH - thumbH) * (self.scroll / maxScroll)
+		local thumbH = math.max(12, viewH * viewH / total)
+		local thumbY = top + (viewH - thumbH) * (self.scroll / maxScroll)
 		gfx.fillRect(ui.W - 4, thumbY, 3, thumbH)
 	end
 end
@@ -157,7 +200,7 @@ function Cranki.scenes.Review:update()
 	self:drawCard()
 
 	if self.revealed then
-		ui.gradeBar(self.previews, GRADE_LABELS)
+		ui.gradeBar(self.previews, GRADE_LABELS, GRADE_GLYPHS)
 	else
 		ui.footer(Cranki.settings.crankFlip and "crank or Ⓐ to flip   Ⓑ back" or "Ⓐ flip   Ⓑ back")
 	end

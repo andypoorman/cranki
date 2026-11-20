@@ -3,7 +3,7 @@
 #html:true
 #tags column:3
 Mitochondria function?	Powerhouse of the cell<br>ATP synthesis	bio cell	
-Cat picture[img:cat.png]	A cat	img	
+Cat picture[img:cat]	A cat	img	
 perro	dog	es	
 dog	perro	es	
 The {{c1::heart}} pumps {{c2::blood}}.	Extra info	cloze	1
