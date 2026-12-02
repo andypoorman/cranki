@@ -4,8 +4,8 @@ Spaced-repetition flashcards for the [Playdate](https://play.date). Import your
 Anki decks and study them with the crank.
 
 <p>
-  <img src="https://raw.githubusercontent.com/andypoorman/cranki/main/images/card.png" alt="Reviewing a NATO alphabet card, with Again/Hard/Good/Easy intervals" width="400">
-  <img src="https://raw.githubusercontent.com/andypoorman/cranki/main/images/menu.png" alt="Deck list showing due and new counts per deck" width="400">
+  <img src="images/card.png" alt="Reviewing a NATO alphabet card, with Again/Hard/Good/Easy intervals" width="400">
+  <img src="images/menu.png" alt="Deck list showing due and new counts per deck" width="400">
 </p>
 
 - FSRS-6 scheduling, the same algorithm modern Anki uses, with adjustable
