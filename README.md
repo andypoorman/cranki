@@ -119,12 +119,3 @@ so the extension only needs to produce the same `{name, cards={front, back,
 tags, cloze}}` shape. Anything AnkiWeb-related is out of scope: there is no
 API for shared decks and scraping it would breach Catalog's "known-safe
 sources" rule.
-
-## Selling
-
-Non-exclusive, so both:
-- **Playdate Catalog** — [submission form](https://help.play.date/developer/submit-to-catalog/);
-  75% revenue share minus Stripe fees; 1-bit 400×240 screenshots + animated
-  GIF, seven art assets, signed sales agreement, Stripe Connect + tax interview.
-  Apps/utilities are explicitly welcome; no generative-AI art or copy.
-- **itch.io** — ship the beta here first, pay-what-you-want with a floor.
