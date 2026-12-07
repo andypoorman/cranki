@@ -124,3 +124,12 @@ The Lua side already takes parsed decks through `Cranki.store.addParsedDeck`,
 so the extension only has to produce the same `{name, cards={front, back,
 tags, cloze}}` shape. AnkiWeb is out of scope: it has no API for shared decks,
 and scraping it would break Catalog's "known-safe sources" rule.
+
+## License
+
+Cranki is released under the [MIT License](LICENSE).
+
+Built apps bundle the Roobert fonts from the Playdate SDK, © Panic Inc.,
+licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The fonts are copied from the SDK at build time and are not part of this
+repository. Cranki is not affiliated with Anki or Panic.
